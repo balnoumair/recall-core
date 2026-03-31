@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com;" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>recall-core</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Drag region for macOS hidden title bar -->
+  <div class="drag-bar">
+    <span class="drag-bar__title">recall-core</span>
+  </div>
+
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar__tabs">
+        <button class="sidebar__tab sidebar__tab--active" data-tab="documents">
+          <span class="sidebar__tab-icon">&#9638;</span> Context
+        </button>
+        <button class="sidebar__tab" data-tab="memories">
+          <span class="sidebar__tab-icon">&#9672;</span> Memory
+        </button>
+      </div>
+
+      <!-- Documents panel -->
+      <div class="sidebar__panel sidebar__panel--active" id="panel-documents">
+        <div class="sidebar__actions">
+          <button class="btn btn--sm btn--accent" id="btn-add-resource">+ Resource</button>
+        </div>
+        <div class="tree" id="doc-tree">
+          <div class="tree__empty">No documents yet.<br />Ingest something to begin.</div>
+        </div>
+      </div>
+
+      <!-- Memories panel -->
+      <div class="sidebar__panel" id="panel-memories">
+        <div class="sidebar__actions">
+          <button class="btn btn--sm btn--accent" id="btn-add-memory">+ Memory</button>
+        </div>
+        <div class="memory-list" id="memory-list">
+          <div class="tree__empty">No memories stored.</div>
+        </div>
+      </div>
+
+      <div class="sidebar__footer">
+        <span class="sidebar__status" id="status-text">ready</span>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main">
+      <!-- Search bar -->
+      <div class="search-bar">
+        <div class="search-bar__icon">&#8982;</div>
+        <input
+          type="text"
+          class="search-bar__input"
+          id="search-input"
+          placeholder="Search context..."
+          spellcheck="false"
+        />
+        <div class="search-bar__hint">
+          <kbd>Enter</kbd>
+        </div>
+      </div>
+
+      <!-- Content area -->
+      <div class="content" id="content-area">
+        <!-- Empty state -->
+        <div class="empty-state" id="empty-state">
+          <div class="empty-state__glyph">&#9683;</div>
+          <div class="empty-state__title">recall-core</div>
+          <div class="empty-state__sub">Context database for AI agents</div>
+          <div class="empty-state__hint">
+            Search above, or select a document from the sidebar.
+          </div>
+        </div>
+
+        <!-- Document view (hidden by default) -->
+        <div class="doc-view hidden" id="doc-view">
+          <div class="doc-view__header">
+            <div class="doc-view__path" id="doc-path"></div>
+            <div class="doc-view__meta" id="doc-meta"></div>
+            <div class="doc-view__levels">
+              <button class="level-btn level-btn--active" data-level="l0">L0<span class="level-btn__label">abstract</span></button>
+              <button class="level-btn" data-level="l1">L1<span class="level-btn__label">overview</span></button>
+              <button class="level-btn" data-level="l2">L2<span class="level-btn__label">full</span></button>
+            </div>
+            <button class="btn btn--sm btn--danger" id="btn-remove-doc">Remove</button>
+          </div>
+          <div class="doc-view__content" id="doc-content"></div>
+        </div>
+
+        <!-- Search results (hidden by default) -->
+        <div class="search-results hidden" id="search-results">
+          <div class="search-results__header">
+            <span id="search-results-count"></span>
+            <div class="doc-view__levels">
+              <button class="level-btn level-btn--active" data-level="l0" data-context="search">L0</button>
+              <button class="level-btn" data-level="l1" data-context="search">L1</button>
+              <button class="level-btn" data-level="l2" data-context="search">L2</button>
+            </div>
+          </div>
+          <div class="search-results__list" id="search-results-list"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal: Add Resource -->
+  <div class="modal-overlay hidden" id="modal-add-resource">
+    <div class="modal">
+      <div class="modal__title">Ingest Resource</div>
+      <div class="modal__field">
+        <label class="modal__label">Source</label>
+        <div class="modal__input-row">
+          <input type="text" class="modal__input" id="ingest-source" placeholder="/path/to/file or https://github.com/..." spellcheck="false" />
+          <button class="btn btn--sm" id="btn-browse">Browse</button>
+        </div>
+      </div>
+      <div class="modal__field">
+        <label class="modal__label">Path prefix <span class="modal__optional">(optional)</span></label>
+        <input type="text" class="modal__input" id="ingest-prefix" placeholder="resources/myproject" spellcheck="false" />
+      </div>
+      <div class="modal__actions">
+        <button class="btn btn--sm" id="btn-cancel-ingest">Cancel</button>
+        <button class="btn btn--sm btn--accent" id="btn-confirm-ingest">Ingest</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add Memory -->
+  <div class="modal-overlay hidden" id="modal-add-memory">
+    <div class="modal">
+      <div class="modal__title">Store Memory</div>
+      <div class="modal__field">
+        <label class="modal__label">Key</label>
+        <input type="text" class="modal__input" id="memory-key" placeholder="preferred-framework" spellcheck="false" />
+      </div>
+      <div class="modal__field">
+        <label class="modal__label">Value</label>
+        <input type="text" class="modal__input" id="memory-value" placeholder="Uses Rust with Tokio for async" spellcheck="false" />
+      </div>
+      <div class="modal__actions">
+        <button class="btn btn--sm" id="btn-cancel-memory">Cancel</button>
+        <button class="btn btn--sm btn--accent" id="btn-confirm-memory">Remember</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

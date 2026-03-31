@@ -1,0 +1,15 @@
+[package]
+name = "rcl-cli"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "rcl"
+path = "src/main.rs"
+
+[dependencies]
+rcl-core = { path = "../rcl-core" }
+clap = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+anyhow = { workspace = true }

@@ -1,0 +1,16 @@
+{
+  "name": "rcl-app",
+  "version": "0.1.0",
+  "description": "recall-core desktop app — context database for AI agents",
+  "main": "dist/main/index.js",
+  "scripts": {
+    "copy": "mkdir -p dist/renderer && cp src/renderer/*.html src/renderer/*.css src/renderer/*.js dist/renderer/",
+    "build": "tsc && npm run copy",
+    "start": "npm run build && electron dist/main/index.js",
+    "dev": "npm run build && electron dist/main/index.js --dev"
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "typescript": "^5.6.0"
+  }
+}
